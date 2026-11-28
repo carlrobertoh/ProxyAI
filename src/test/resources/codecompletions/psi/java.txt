@@ -1,4 +1,4 @@
-package ee.carlrobert.codegpt.actions;
+package com.amrai.actions;
 
 import java.util.List;
 import java.util.stream.IntStream;

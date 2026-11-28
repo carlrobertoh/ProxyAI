@@ -1,19 +1,17 @@
 [versions]
-analytics = "3.1.2"
 acp = "0.17.0"
 assertj = "3.27.3"
 changelog = "2.2.1"
 checkstyle = "10.15.0"
 commons-text = "1.13.1"
 flexmark = "0.64.8"
-gradle-intellij-plugin-version = "2.10.4"
-gson = "2.13.1"
+gradle-intellij-plugin-version = "2.20.1"
 jackson = "2.18.3"
 mcp = "0.8.0"
 jsoup = "1.21.2"
 jtokkit = "1.1.0"
 junit = "5.13.4"
-kotlin = "2.3.10"
+kotlin = "2.4.20"
 kotlinx-serialization = "1.6.3"
 koog = "0.8.0"
 slf4j = "2.0.17"
@@ -23,13 +21,11 @@ protobuf = "3.25.1"
 protobuf-plugin = "0.9.4"
 
 [libraries]
-analytics = { module = "com.rudderstack.sdk.java.analytics:analytics", version.ref = "analytics" }
 acp-sdk = { module = "com.agentclientprotocol:acp", version.ref = "acp" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 commons-text = { module = "org.apache.commons:commons-text", version.ref = "commons-text" }
 flexmark-all = { module = "com.vladsch.flexmark:flexmark-all", version.ref = "flexmark" }
 gradle-intellij-plugin = { module = "org.jetbrains.intellij.platform:intellij-platform-gradle-plugin", version.ref = "gradle-intellij-plugin-version" }
-gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 jackson-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson" }
 jackson-datatype-jdk8 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jdk8", version.ref = "jackson" }
 jackson-datatype-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr310", version.ref = "jackson" }

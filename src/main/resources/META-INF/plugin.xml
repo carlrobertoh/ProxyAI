@@ -1,9 +1,11 @@
 <idea-plugin>
-  <id>ee.carlrobert.chatgpt</id>
-  <name>Proxy AI</name>
-  <vendor email="carlrobertoh@gmail.com" url="https://carlrobert.ee">Carl-Robert Linnupuu</vendor>
+  <id>com.amrai.plugin</id>
+  <name>AMRAI</name>
+  <vendor email="carlrobertoh@gmail.com" url="https://carlrobert.ee">AnMiRomanov</vendor>
   <depends>com.intellij.modules.platform</depends>
   <depends>com.intellij.modules.lang</depends>
+  <depends>com.intellij.modules.vcs</depends>
+  <depends>com.intellij.modules.xdebugger</depends>
   <depends optional="true" config-file="plugin-kotlin.xml">org.jetbrains.kotlin</depends>
   <depends optional="true" config-file="plugin-java.xml">com.intellij.modules.java</depends>
   <depends optional="true" config-file="plugin-javascript.xml">JavaScript</depends>
@@ -12,144 +14,143 @@
   <!--    <depends optional="true" config-file="plugin-php.xml">com.jetbrains.php</depends>-->
   <!--    <depends optional="true" config-file="plugin-swift.xml">com.intellij.swift</depends>-->
   <depends optional="true" config-file="plugin-git.xml">Git4Idea</depends>
+  <depends>com.intellij.modules.jcef</depends>
+
+  <extensions defaultExtensionNs="org.jetbrains.kotlin">
+    <supportsKotlinPluginMode supportsK1="false" supportsK2="true"/>
+  </extensions>
 
   <projectListeners>
     <listener topic="com.intellij.codeInsight.lookup.LookupManagerListener"
-      class="ee.carlrobert.codegpt.refactorings.RenameCompletionLookupListener"/>
+      class="com.amrai.refactorings.RenameCompletionLookupListener"/>
     <listener topic="com.intellij.codeInsight.lookup.LookupManagerListener"
-      class="ee.carlrobert.codegpt.CodeGPTLookupListener"/>
+      class="com.amrai.CodeGPTLookupListener"/>
     <listener topic="com.intellij.openapi.wm.ex.ToolWindowManagerListener"
-      class="ee.carlrobert.codegpt.toolwindow.chat.ChatToolWindowListener"/>
+      class="com.amrai.toolwindow.chat.ChatToolWindowListener"/>
   </projectListeners>
 
   <extensions defaultExtensionNs="com.intellij">
-    <postStartupActivity implementation="ee.carlrobert.codegpt.LegacyMigrationActivity"/>
-    <postStartupActivity implementation="ee.carlrobert.codegpt.CodeGPTProjectActivity"/>
-    <postStartupActivity implementation="ee.carlrobert.codegpt.CodeGPTUpdateActivity"/>
-    <editorFactoryListener implementation="ee.carlrobert.codegpt.CodeGPTEditorFactoryListener"/>
-    <applicationConfigurable id="settings.codegpt" parentId="tools" displayName="ProxyAI"
-      instance="ee.carlrobert.codegpt.settings.GeneralSettingsConfigurable"/>
+    <postStartupActivity implementation="com.amrai.LegacyMigrationActivity"/>
+    <postStartupActivity implementation="com.amrai.CodeGPTProjectActivity"/>
+    <postStartupActivity implementation="com.amrai.CodeGPTUpdateActivity"/>
+    <editorFactoryListener implementation="com.amrai.CodeGPTEditorFactoryListener"/>
+    <applicationConfigurable id="settings.amrai" parentId="tools" displayName="AMRAI"
+      instance="com.amrai.settings.GeneralSettingsConfigurable"/>
 
-    <projectConfigurable id="settings.codegpt.agents" parentId="settings.codegpt"
+    <projectConfigurable id="settings.amrai.agents" parentId="settings.amrai"
       displayName="Agent"
-      instance="ee.carlrobert.codegpt.settings.agents.AgentConfigurable" groupWeight="35"/>
-    <projectConfigurable id="settings.codegpt.agents.acp" parentId="settings.codegpt.agents"
+      instance="com.amrai.settings.agents.AgentConfigurable" groupWeight="35"/>
+    <projectConfigurable id="settings.amrai.agents.acp" parentId="settings.amrai.agents"
       displayName="ACP"
-      instance="ee.carlrobert.codegpt.settings.agents.acp.AcpAgentConfigurable"/>
-    <projectConfigurable id="settings.codegpt.subagents" parentId="settings.codegpt.agents"
+      instance="com.amrai.settings.agents.acp.AcpAgentConfigurable"/>
+    <projectConfigurable id="settings.amrai.subagents" parentId="settings.amrai.agents"
       displayName="Subagents"
-      instance="ee.carlrobert.codegpt.settings.agents.SubagentsConfigurable"/>
-    <projectConfigurable id="settings.codegpt.skills" parentId="settings.codegpt.agents"
+      instance="com.amrai.settings.agents.SubagentsConfigurable"/>
+    <projectConfigurable id="settings.amrai.skills" parentId="settings.amrai.agents"
       displayName="Skills"
-      instance="ee.carlrobert.codegpt.settings.skills.SkillsConfigurable"/>
-    <projectConfigurable id="settings.codegpt.hooks" parentId="settings.codegpt.agents"
+      instance="com.amrai.settings.skills.SkillsConfigurable"/>
+    <projectConfigurable id="settings.amrai.hooks" parentId="settings.amrai.agents"
       displayName="Hooks"
-      instance="ee.carlrobert.codegpt.settings.hooks.HooksConfigurable"/>
+      instance="com.amrai.settings.hooks.HooksConfigurable"/>
 
-    <applicationConfigurable id="settings.codegpt.services" parentId="settings.codegpt"
+    <applicationConfigurable id="settings.amrai.services" parentId="settings.amrai"
       displayName="Providers"
-      instance="ee.carlrobert.codegpt.settings.service.ServiceConfigurable" groupWeight="30"/>
-    <applicationConfigurable id="settings.codegpt.services.codegpt"
-      parentId="settings.codegpt.services" displayName="ProxyAI"
-      instance="ee.carlrobert.codegpt.settings.service.codegpt.CodeGPTServiceConfigurable"
+      instance="com.amrai.settings.service.ServiceConfigurable" groupWeight="30"/>
+    <applicationConfigurable id="settings.amrai.services.codegpt"
+      parentId="settings.amrai.services" displayName="AMRAI"
+      instance="com.amrai.settings.service.codegpt.CodeGPTServiceConfigurable"
       groupWeight="40"/>
-    <applicationConfigurable id="settings.codegpt.services.anthropic"
-      parentId="settings.codegpt.services" displayName="Anthropic"
-      instance="ee.carlrobert.codegpt.settings.service.AnthropicServiceConfigurable"
+    <applicationConfigurable id="settings.amrai.services.anthropic"
+      parentId="settings.amrai.services" displayName="Anthropic"
+      instance="com.amrai.settings.service.AnthropicServiceConfigurable"
       groupWeight="35"/>
-    <applicationConfigurable id="settings.codegpt.services.openai"
-      parentId="settings.codegpt.services" displayName="OpenAI"
-      instance="ee.carlrobert.codegpt.settings.service.OpenAIServiceConfigurable" groupWeight="30"/>
-    <applicationConfigurable id="settings.codegpt.services.custom"
-      parentId="settings.codegpt.services" displayName="Custom OpenAI"
-      instance="ee.carlrobert.codegpt.settings.service.custom.CustomServiceConfigurable"
+    <applicationConfigurable id="settings.amrai.services.openai"
+      parentId="settings.amrai.services" displayName="OpenAI"
+      instance="com.amrai.settings.service.OpenAIServiceConfigurable" groupWeight="30"/>
+    <applicationConfigurable id="settings.amrai.services.custom"
+      parentId="settings.amrai.services" displayName="Custom OpenAI"
+      instance="com.amrai.settings.service.custom.CustomServiceConfigurable"
       groupWeight="25"/>
-    <applicationConfigurable id="settings.codegpt.services.google"
-      parentId="settings.codegpt.services" displayName="Google"
-      instance="ee.carlrobert.codegpt.settings.service.google.GoogleSettingsConfigurable"
+    <applicationConfigurable id="settings.amrai.services.google"
+      parentId="settings.amrai.services" displayName="Google"
+      instance="com.amrai.settings.service.google.GoogleSettingsConfigurable"
       groupWeight="20"/>
-    <applicationConfigurable id="settings.codegpt.services.mistral"
-      parentId="settings.codegpt.services" displayName="Mistral"
-      instance="ee.carlrobert.codegpt.settings.service.MistralServiceConfigurable"
+    <applicationConfigurable id="settings.amrai.services.mistral"
+      parentId="settings.amrai.services" displayName="Mistral"
+      instance="com.amrai.settings.service.MistralServiceConfigurable"
       groupWeight="15"/>
-    <applicationConfigurable id="settings.codegpt.services.inception"
-      parentId="settings.codegpt.services" displayName="Inception"
-      instance="ee.carlrobert.codegpt.settings.service.InceptionServiceConfigurable"
+    <applicationConfigurable id="settings.amrai.services.inception"
+      parentId="settings.amrai.services" displayName="Inception"
+      instance="com.amrai.settings.service.InceptionServiceConfigurable"
       groupWeight="10"/>
-    <applicationConfigurable id="settings.codegpt.services.ollama"
-      parentId="settings.codegpt.services" displayName="Ollama (Offline)"
-      instance="ee.carlrobert.codegpt.settings.service.ollama.OllamaSettingsConfigurable"
+    <applicationConfigurable id="settings.amrai.services.ollama"
+      parentId="settings.amrai.services" displayName="Ollama (Offline)"
+      instance="com.amrai.settings.service.ollama.OllamaSettingsConfigurable"
       groupWeight="5"/>
-    <applicationConfigurable id="settings.codegpt.services.llama_cpp"
-      parentId="settings.codegpt.services" displayName="LLaMA C/C++ (Offline)"
-      instance="ee.carlrobert.codegpt.settings.service.LlamaServiceConfigurable" groupWeight="0"/>
+    <applicationConfigurable id="settings.amrai.services.llama_cpp"
+      parentId="settings.amrai.services" displayName="LLaMA C/C++ (Offline)"
+      instance="com.amrai.settings.service.LlamaServiceConfigurable" groupWeight="0"/>
 
-    <applicationConfigurable id="settings.codegpt.mcp" parentId="settings.codegpt" displayName="MCP"
-      instance="ee.carlrobert.codegpt.settings.mcp.McpConfigurable" groupWeight="25"/>
-    <applicationConfigurable id="settings.codegpt.models" parentId="settings.codegpt"
+    <applicationConfigurable id="settings.amrai.mcp" parentId="settings.amrai" displayName="MCP"
+      instance="com.amrai.settings.mcp.McpConfigurable" groupWeight="25"/>
+    <applicationConfigurable id="settings.amrai.models" parentId="settings.amrai"
       bundle="messages.codegpt" key="settings.models.displayName"
-      instance="ee.carlrobert.codegpt.settings.models.ModelSettingsConfigurable" groupWeight="20"/>
-    <applicationConfigurable id="settings.codegpt.prompts" parentId="settings.codegpt"
+      instance="com.amrai.settings.models.ModelSettingsConfigurable" groupWeight="20"/>
+    <applicationConfigurable id="settings.amrai.prompts" parentId="settings.amrai"
       displayName="Prompts"
-      instance="ee.carlrobert.codegpt.settings.prompts.PromptsConfigurable" groupWeight="15"/>
-    <applicationConfigurable id="settings.codegpt.configuration" parentId="settings.codegpt"
+      instance="com.amrai.settings.prompts.PromptsConfigurable" groupWeight="15"/>
+    <applicationConfigurable id="settings.amrai.configuration" parentId="settings.amrai"
       displayName="Configuration"
-      instance="ee.carlrobert.codegpt.settings.configuration.ConfigurationConfigurable"
+      instance="com.amrai.settings.configuration.ConfigurationConfigurable"
       groupWeight="10"/>
-    <applicationConfigurable id="settings.codegpt.advanced" parentId="settings.codegpt"
+    <applicationConfigurable id="settings.amrai.advanced" parentId="settings.amrai"
       displayName="Advanced Settings"
-      instance="ee.carlrobert.codegpt.settings.advanced.AdvancedSettingsConfigurable"
+      instance="com.amrai.settings.advanced.AdvancedSettingsConfigurable"
       groupWeight="5"/>
-    <applicationConfigurable id="tools.preferences.codegpt.telemetry" parentId="settings.codegpt"
-      displayName="Telemetry"
-      instance="ee.carlrobert.codegpt.telemetry.ui.preferences.TelemetryConfigurable"
-      groupWeight="0"/>
 
-    <actionPromoter implementation="ee.carlrobert.codegpt.actions.InlayActionPromoter"/>
+    <actionPromoter implementation="com.amrai.actions.InlayActionPromoter"/>
+    <applicationService serviceImplementation="com.amrai.settings.GeneralSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.telemetry.core.service.TelemetryServiceFactory"/>
-    <applicationService serviceImplementation="ee.carlrobert.codegpt.settings.GeneralSettings"/>
+      serviceImplementation="com.amrai.settings.service.anthropic.AnthropicSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.service.anthropic.AnthropicSettings"/>
+      serviceImplementation="com.amrai.settings.service.openai.OpenAISettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.service.openai.OpenAISettings"/>
+      serviceImplementation="com.amrai.settings.service.mistral.MistralSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.service.mistral.MistralSettings"/>
+      serviceImplementation="com.amrai.settings.service.llama.LlamaSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.service.llama.LlamaSettings"/>
+      serviceImplementation="com.amrai.settings.service.ollama.OllamaSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.service.ollama.OllamaSettings"/>
+      serviceImplementation="com.amrai.settings.service.inception.InceptionSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.service.inception.InceptionSettings"/>
+      serviceImplementation="com.amrai.settings.models.ModelSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.models.ModelSettings"/>
+      serviceImplementation="com.amrai.settings.IncludedFilesSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.IncludedFilesSettings"/>
+      serviceImplementation="com.amrai.settings.advanced.AdvancedSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.settings.advanced.AdvancedSettings"/>
+      serviceImplementation="com.amrai.conversations.ConversationsState"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.conversations.ConversationsState"/>
+      serviceImplementation="com.amrai.codecompletions.psi.CompletionContextService"/>
+    <applicationService serviceImplementation="com.amrai.settings.mcp.McpSettings"/>
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.codecompletions.psi.CompletionContextService"/>
-    <applicationService serviceImplementation="ee.carlrobert.codegpt.settings.mcp.McpSettings"/>
-    <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.services.llama.ServerLogsManager"/>
-    <projectService serviceImplementation="ee.carlrobert.codegpt.services.ExecutableRunnerService"/>
+      serviceImplementation="com.amrai.services.llama.ServerLogsManager"/>
+    <projectService serviceImplementation="com.amrai.services.ExecutableRunnerService"/>
     <inline.completion.provider
-      id="CodeGPTInlineCompletionProvider"
-      implementation="ee.carlrobert.codegpt.codecompletions.DebouncedCodeCompletionProvider"/>
-    <toolWindow id="ProxyAI" icon="ee.carlrobert.codegpt.Icons.DefaultSmall" anchor="right"
-      factoryClass="ee.carlrobert.codegpt.toolwindow.ProxyAIToolWindowFactory"/>
-    <notificationGroup id="proxyai.notification.group" displayType="BALLOON"
+      id="AMRAIInlineCompletionProvider"
+      implementation="com.amrai.codecompletions.DebouncedCodeCompletionProvider"/>
+    <toolWindow id="AMRAI" icon="com.amrai.Icons.DefaultSmall" anchor="right"
+      factoryClass="com.amrai.toolwindow.ProxyAIToolWindowFactory"/>
+    <notificationGroup id="amrai.notification.group" displayType="BALLOON"
       key="notification.group.name"/>
-    <notificationGroup id="proxyai.notification.sticky.group" displayType="STICKY_BALLOON"
+    <notificationGroup id="amrai.notification.sticky.group" displayType="STICKY_BALLOON"
       key="notification.group.sticky.name"/>
-    <notificationGroup id="ProxyAI.MCP.Notifications" displayType="BALLOON"
+    <notificationGroup id="AMRAI.MCP.Notifications" displayType="BALLOON"
       key="notification.group.mcp.name"/>
-    <statusBarWidgetFactory order="first" id="ee.carlrobert.codegpt.statusbar.widget"
-      implementation="ee.carlrobert.codegpt.statusbar.CodeGPTStatusBarWidgetFactory"/>
+    <statusBarWidgetFactory order="first" id="com.amrai.statusbar.widget"
+      implementation="com.amrai.statusbar.CodeGPTStatusBarWidgetFactory"/>
     <nameSuggestionProvider
-      implementation="ee.carlrobert.codegpt.refactorings.DefaultNameSuggestionProvider"/>
+      implementation="com.amrai.refactorings.DefaultNameSuggestionProvider"/>
   </extensions>
 
 
@@ -157,56 +158,56 @@
 
   <actions>
     <action
-      id="codegpt.acceptNextEdit"
+      id="amrai.acceptNextEdit"
       text="Accept Next-Edit"
-      class="ee.carlrobert.codegpt.nextedit.AcceptNextEditAction">
+      class="com.amrai.nextedit.AcceptNextEditAction">
       <keyboard-shortcut first-keystroke="TAB" keymap="$default"/>
     </action>
 
     <action
-      id="codegpt.triggerCompletion"
+      id="amrai.triggerCompletion"
       text="Trigger Completion Manually"
-      class="ee.carlrobert.codegpt.nextedit.TriggerNextEditAction">
+      class="com.amrai.nextedit.TriggerNextEditAction">
       <keyboard-shortcut first-keystroke="ctrl ENTER" keymap="$default"/>
     </action>
 
     <action
-      id="codegpt.acceptInlineEdit"
+      id="amrai.acceptInlineEdit"
       text="Accept Inline Edit"
-      class="ee.carlrobert.codegpt.actions.editor.AcceptInlineEditAction">
+      class="com.amrai.actions.editor.AcceptInlineEditAction">
       <keyboard-shortcut first-keystroke="ctrl ENTER" keymap="$default"/>
     </action>
 
-    <group id="CodeGPTEditorPopup">
-      <group id="action.editor.group.EditorActionGroup"
-        text="ProxyAI"
+    <group id="AMRAIEditorPopup">
+      <group id="amrai.editor.action.group"
+        text="AMRAI"
         class="com.intellij.openapi.actionSystem.DefaultActionGroup"
         popup="true"
-        icon="ee.carlrobert.codegpt.Icons.DefaultSmall">
+        icon="com.amrai.Icons.DefaultSmall">
         <action
-          id="CodeGPT.NewChat"
-          class="ee.carlrobert.codegpt.actions.editor.OpenNewChatAction"
+          id="AMRAI.NewChat"
+          class="com.amrai.actions.editor.OpenNewChatAction"
           text="New Chat"
           description="Creates a new chat session">
           <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift N"
             replace-all="true"/>
         </action>
         <action
-          id="CodeGPT.ContextMenuInlineEditAction"
+          id="AMRAI.ContextMenuInlineEditAction"
           text="Inline Edit"
           description="Edit code inline from editor's context menu"
-          class="ee.carlrobert.codegpt.actions.editor.InlineEditContextMenuAction">
+          class="com.amrai.actions.editor.InlineEditContextMenuAction">
           <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift K" replace-all="true"/>
         </action>
         <action
-          id="CodeGPT.AskQuestion"
+          id="AMRAI.AskQuestion"
           text="Ask Question"
-          class="ee.carlrobert.codegpt.actions.editor.AskQuestionAction">
+          class="com.amrai.actions.editor.AskQuestionAction">
           <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift Q"
             replace-all="true"/>
         </action>
         <separator/>
-        <group id="CodeGPT.MyEditorActionsGroup"
+        <group id="AMRAI.MyEditorActionsGroup"
           text="My Actions"
           class="com.intellij.openapi.actionSystem.DefaultActionGroup">
         </group>
@@ -214,21 +215,21 @@
       <add-to-group group-id="EditorPopupMenu1" anchor="first"/>
       <separator/>
     </group>
-    <action id="CodeGPT.TriggerEditorPopup"
-      class="ee.carlrobert.codegpt.actions.editor.ShowEditorActionGroupAction"
-      text="Show ProxyAI Actions">
+    <action id="AMRAI.TriggerEditorPopup"
+      class="com.amrai.actions.editor.ShowEditorActionGroupAction"
+      text="Show AMRAI Actions">
       <keyboard-shortcut first-keystroke="ctrl shift alt m" keymap="$default"/>
     </action>
-    <group id="CodeGPT.ProjectViewPopupMenuRootGroup">
-      <group id="CodeGPT.ProjectViewPopupMenuGroup"
-        text="ProxyAI"
+    <group id="AMRAI.ProjectViewPopupMenuRootGroup">
+      <group id="AMRAI.ProjectViewPopupMenuGroup"
+        text="AMRAI"
         class="com.intellij.openapi.actionSystem.DefaultActionGroup"
         popup="true"
-        icon="ee.carlrobert.codegpt.Icons.DefaultSmall">
+        icon="com.amrai.Icons.DefaultSmall">
         <action
-          id="CodeGPT.IncludeFilesInContextAction"
+          id="AMRAI.IncludeFilesInContextAction"
           text="Include Files In Prompt"
-          class="ee.carlrobert.codegpt.actions.IncludeFilesInContextAction"/>
+          class="com.amrai.actions.IncludeFilesInContextAction"/>
       </group>
       <add-to-group
         group-id="ProjectViewPopupMenu"
@@ -237,12 +238,12 @@
       <separator/>
     </group>
 
-    <group id="CodeGPT.FloatingCodeToolbarMenuRootGroup">
+    <group id="AMRAI.FloatingCodeToolbarMenuRootGroup">
       <action
-        id="CodeGPT.FloatingMenuInlineEditAction"
+        id="AMRAI.FloatingMenuInlineEditAction"
         text="Inline Edit"
         description="Edit code inline from editor's floating menu"
-        class="ee.carlrobert.codegpt.actions.editor.InlineEditFloatingMenuAction">
+        class="com.amrai.actions.editor.InlineEditFloatingMenuAction">
         <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift K" replace-all="true"/>
       </action>
       <add-to-group
@@ -253,22 +254,22 @@
     </group>
 
     <action
-      id="CodeGPT.AddSelectionToContext"
-      class="ee.carlrobert.codegpt.actions.editor.AddSelectionToContextAction"
+      id="AMRAI.AddSelectionToContext"
+      class="com.amrai.actions.editor.AddSelectionToContextAction"
       text="Include Selection in Prompt"
-      description="Adds the selected text to the ProxyAI context">
+      description="Adds the selected text to the AMRAI context">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift I" replace-all="true"/>
 
-      <add-to-group group-id="action.editor.group.EditorActionGroup" anchor="after"
-        relative-to-action="CodeGPT.NewChat"/>
-      <add-to-group group-id="CodeGPT.FloatingCodeToolbarMenuRootGroup" anchor="after"
-        relative-to-action="CodeGPT.FloatingMenuInlineEditAction"/>
+      <add-to-group group-id="amrai.editor.action.group" anchor="after"
+        relative-to-action="AMRAI.NewChat"/>
+      <add-to-group group-id="AMRAI.FloatingCodeToolbarMenuRootGroup" anchor="after"
+        relative-to-action="AMRAI.FloatingMenuInlineEditAction"/>
     </action>
 
     <!-- Inline Edit Keyboard Shortcuts -->
     <action
-      id="CodeGPT.AcceptAllInlineEdit"
-      class="ee.carlrobert.codegpt.inlineedit.AcceptAllInlineEditAction"
+      id="AMRAI.AcceptAllInlineEdit"
+      class="com.amrai.inlineedit.AcceptAllInlineEditAction"
       text="Accept All Inline Edit Changes"
       description="Accept all changes in the Inline Edit diff view">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift ENTER" replace-all="true"/>
@@ -276,8 +277,8 @@
     </action>
 
     <action
-      id="CodeGPT.RejectAllInlineEdit"
-      class="ee.carlrobert.codegpt.inlineedit.RejectAllInlineEditAction"
+      id="AMRAI.RejectAllInlineEdit"
+      class="com.amrai.inlineedit.RejectAllInlineEditAction"
       text="Reject All Inline Edit Changes"
       description="Reject all changes in the Inline Edit diff view">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift BACK_SPACE"
@@ -286,8 +287,8 @@
     </action>
 
     <action
-      id="CodeGPT.RejectInlineEdit"
-      class="ee.carlrobert.codegpt.inlineedit.RejectInlineEditAction"
+      id="AMRAI.RejectInlineEdit"
+      class="com.amrai.inlineedit.RejectInlineEditAction"
       text="Reject Inline Edit Changes"
       description="Reject changes in the Inline Edit diff view">
       <keyboard-shortcut keymap="$default" first-keystroke="ESCAPE" replace-all="true"/>
@@ -295,8 +296,8 @@
     </action>
 
     <action
-      id="CodeGPT.AcceptCurrentInlineEdit"
-      class="ee.carlrobert.codegpt.inlineedit.AcceptCurrentInlineEditAction"
+      id="AMRAI.AcceptCurrentInlineEdit"
+      class="com.amrai.inlineedit.AcceptCurrentInlineEditAction"
       text="Accept Current Inline Edit Change"
       description="Accept the current or next pending inline edit change">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl ENTER" replace-all="true"/>
@@ -304,8 +305,8 @@
     </action>
 
     <action
-      id="CodeGPT.RejectCurrentInlineEdit"
-      class="ee.carlrobert.codegpt.inlineedit.RejectCurrentInlineEditAction"
+      id="AMRAI.RejectCurrentInlineEdit"
+      class="com.amrai.inlineedit.RejectCurrentInlineEditAction"
       text="Reject Current Inline Edit Change"
       description="Reject the current or next pending inline edit change">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl BACK_SPACE" replace-all="true"/>
@@ -313,52 +314,52 @@
     </action>
 
     <action
-      id="codegpt.openSettings"
+      id="amrai.openSettings"
       text="Open Settings"
-      class="ee.carlrobert.codegpt.actions.OpenSettingsAction">
+      class="com.amrai.actions.OpenSettingsAction">
       <override-text place="MainMenu" text="Open Settings"/>
       <override-text place="popup" use-text-of-place="MainMenu"/>
     </action>
     <action
-      id="statusbar.enableCompletions"
-      class="ee.carlrobert.codegpt.actions.EnableCompletionsAction">
+      id="amrai.statusbar.enableCompletions"
+      class="com.amrai.actions.EnableCompletionsAction">
       <keyboard-shortcut first-keystroke="ctrl shift alt c" keymap="$default"/>
 
       <override-text place="MainMenu"/>
       <override-text place="popup" use-text-of-place="MainMenu"/>
     </action>
     <action
-      id="statusbar.disableCompletions"
-      class="ee.carlrobert.codegpt.actions.DisableCompletionsAction">
+      id="amrai.statusbar.disableCompletions"
+      class="com.amrai.actions.DisableCompletionsAction">
       <keyboard-shortcut first-keystroke="ctrl shift alt c" keymap="$default"/>
 
       <override-text place="MainMenu"/>
       <override-text place="popup" use-text-of-place="MainMenu"/>
     </action>
     <action
-      id="statusbar.startServer"
-      class="ee.carlrobert.codegpt.actions.StartServerAction">
+      id="amrai.statusbar.startServer"
+      class="com.amrai.actions.StartServerAction">
       <keyboard-shortcut first-keystroke="ctrl shift alt s" keymap="$default"/>
 
       <override-text place="MainMenu"/>
       <override-text place="popup" use-text-of-place="MainMenu"/>
     </action>
     <action
-      id="statusbar.stopServer"
-      class="ee.carlrobert.codegpt.actions.StopServerAction">
+      id="amrai.statusbar.stopServer"
+      class="com.amrai.actions.StopServerAction">
       <keyboard-shortcut first-keystroke="ctrl shift alt s" keymap="$default"/>
 
       <override-text place="MainMenu"/>
       <override-text place="popup" use-text-of-place="MainMenu"/>
     </action>
 
-    <group id="codegpt.statusBarPopup">
-      <reference id="codegpt.openSettings"/>
+    <group id="amrai.statusBarPopup">
+      <reference id="amrai.openSettings"/>
       <separator/>
-      <reference id="statusbar.stopServer"/>
-      <reference id="statusbar.startServer"/>
-      <reference id="statusbar.disableCompletions"/>
-      <reference id="statusbar.enableCompletions"/>
+      <reference id="amrai.statusbar.stopServer"/>
+      <reference id="amrai.statusbar.startServer"/>
+      <reference id="amrai.statusbar.disableCompletions"/>
+      <reference id="amrai.statusbar.enableCompletions"/>
     </group>
 
   </actions>

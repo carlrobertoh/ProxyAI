@@ -1,11 +1,11 @@
 <idea-plugin>
   <projectListeners>
     <listener topic="com.intellij.openapi.compiler.CompilationStatusListener"
-      class="ee.carlrobert.codegpt.ProjectCompilationStatusListener"/>
+      class="com.amrai.ProjectCompilationStatusListener"/>
   </projectListeners>
 
   <extensions defaultExtensionNs="com.intellij">
     <applicationService
-      serviceImplementation="ee.carlrobert.codegpt.codecompletions.psi.JavaContextFinder"/>
+      serviceImplementation="com.amrai.codecompletions.psi.JavaContextFinder"/>
   </extensions>
 </idea-plugin>

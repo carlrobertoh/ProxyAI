@@ -3,7 +3,7 @@ package testsupport.mixin
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import com.fasterxml.jackson.core.type.TypeReference
-import ee.carlrobert.codegpt.util.JsonMapper
+import com.amrai.util.JsonMapper
 import testsupport.http.RequestEntity
 import testsupport.http.ResponseEntity
 import testsupport.http.exchange.BasicHttpExchange

@@ -11,7 +11,7 @@ updates:
       interval: "daily"
 
   - package-ecosystem: "gradle"
-    directory: "/buildSrc/src/main/kotlin"  # /buildSrc and /codegpt-telemetry use only references
+    directory: "/buildSrc/src/main/kotlin"  # /buildSrc uses only references
     schedule:
       interval: "daily"
 

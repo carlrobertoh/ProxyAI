@@ -1,7 +1,7 @@
 // src/main/proto/edit.proto
 syntax = "proto3";
 option java_multiple_files = true;
-option java_package = "ee.carlrobert.service";
+option java_package = "com.amrai.service";
 
 import "google/protobuf/empty.proto";
 

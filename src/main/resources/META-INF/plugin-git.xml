@@ -1,10 +1,10 @@
 <idea-plugin>
     <actions>
-        <group id="CodeGPT.VcsLogContextMenu">
+        <group id="AMRAI.VcsLogContextMenu">
             <separator/>
             <action
-                    id="CodeGPT.ExplainGitCommitAction"
-                    class="ee.carlrobert.codegpt.actions.ExplainGitCommitAction"/>
+                    id="AMRAI.ExplainGitCommitAction"
+                    class="com.amrai.actions.ExplainGitCommitAction"/>
             <add-to-group
                     group-id="Vcs.Log.ContextMenu"
                     relative-to-action="Vcs.Log.CompareRevisions"
@@ -12,24 +12,24 @@
             <separator/>
         </group>
 
-        <group id="CodeGPT.GenerateGitCommitMessageGroup"
-               text="ProxyAI"
+        <group id="AMRAI.GenerateGitCommitMessageGroup"
+               text="AMRAI"
                popup="true"
-               icon="ee.carlrobert.codegpt.Icons.DefaultSmall">
+               icon="com.amrai.Icons.DefaultSmall">
             <add-to-group group-id="Vcs.MessageActionGroup" anchor="first"/>
             <action
-                    id="CodeGPT.GenerateGitCommitMessage"
+                    id="AMRAI.GenerateGitCommitMessage"
                     text="Generate Commit Message"
-                    class="ee.carlrobert.codegpt.actions.GenerateCommitMessageAction"/>
+                    class="com.amrai.actions.GenerateCommitMessageAction"/>
             <action
-                    id="CodeGPT.GenerateGitCommitMessageWithAdditionalInput"
+                    id="AMRAI.GenerateGitCommitMessageWithAdditionalInput"
                     text="Generate Commit Message with Additional Input"
-                    class="ee.carlrobert.codegpt.actions.GenerateCommitMessageWithAdditionalInputAction"/>
+                    class="com.amrai.actions.GenerateCommitMessageWithAdditionalInputAction"/>
             <separator/>
             <action
-                    id="CodeGPT.ReviewChanges"
+                    id="AMRAI.ReviewChanges"
                     text="Review Changes"
-                    class="ee.carlrobert.codegpt.actions.ReviewChangesAction"/>
+                    class="com.amrai.actions.ReviewChangesAction"/>
         </group>
     </actions>
 </idea-plugin>

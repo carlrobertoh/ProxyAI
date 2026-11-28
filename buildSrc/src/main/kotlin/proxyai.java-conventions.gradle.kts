@@ -2,10 +2,19 @@ import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import java.util.Properties
 
 val libs = versionCatalogs.named("libs")
 fun lib(reference: String) = libs.findLibrary(reference).get()
 fun properties(key: String) = project.findProperty(key).toString()
+
+fun localPlatformPath(): String? {
+  val file = rootProject.file("local.properties")
+  if (!file.exists()) return null
+  val props = Properties()
+  file.inputStream().use { props.load(it) }
+  return props.getProperty("localPlatformPath")
+}
 
 plugins {
   id("java")
@@ -27,12 +36,17 @@ repositories {
 dependencies {
   if (project.name != rootProject.name) {
     intellijPlatform {
-      val type = providers.gradleProperty("platformType").get()
-      val version = providers.gradleProperty("platformVersion")
-      if (type == "IC") {
-        intellijIdea(version)
+      val localPath = localPlatformPath()
+      if (localPath != null) {
+        local(localPath)
       } else {
-        create(type, version)
+        val type = providers.gradleProperty("platformType").get()
+        val version = providers.gradleProperty("platformVersion")
+        if (type == "IC") {
+          intellijIdea(version)
+        } else {
+          create(type, version)
+        }
       }
 
       testFramework(TestFrameworkType.Platform)

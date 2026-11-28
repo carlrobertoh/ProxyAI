@@ -1,6 +1,6 @@
 <!-- Plugin description -->
 
-ProxyAI is an AI-powered code assistant designed to help you with various programming activities.
+AMRAI is a fork of the ProxyAI plugin is an AI-powered code assistant designed to help you with various programming activities.
 It's a powerful alternative to Cursor, Windsurf, GitHub Copilot, AI Assistant, and other JetBrains plugins.
 
 ## Highly Configurable

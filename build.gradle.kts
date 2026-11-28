@@ -3,6 +3,7 @@ import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.RunIdeTask
+import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 import java.io.FileInputStream
 import java.util.*
 
@@ -20,6 +21,7 @@ val localProperties: Properties? = if (localPropertiesFile.exists()) {
 }
 
 val customIdePath: String? = localProperties?.getProperty("customIdePath")
+val localPlatformPath: String? = localProperties?.getProperty("localPlatformPath")
 
 fun properties(key: String): Provider<String> {
     if ("win-arm64" == env) {
@@ -59,17 +61,27 @@ changelog {
 
 dependencies {
     intellijPlatform {
-        intellijIdea(properties("platformVersion"))
+        if (localPlatformPath != null) {
+            local(localPlatformPath)
+        } else {
+            intellijIdea(properties("platformVersion"))
+        }
 
         bundledPlugin("com.intellij.java")
         bundledPlugin("org.jetbrains.kotlin")
         bundledPlugin("Git4Idea")
+        bundledPlugin("com.intellij.modules.jcef")
+        bundledPlugin("com.intellij.platform.vcs")
+        bundledModule("intellij.platform.vcs.core")
+        bundledModule("intellij.platform.vcs.shared")
+        bundledModule("intellij.platform.vcs.impl.shared")
+        bundledModule("intellij.platform.vcs.dvcs.impl.shared")
+        bundledModule("intellij.platform.debugger")
 
         testFramework(TestFrameworkType.Platform)
         testFramework(TestFrameworkType.JUnit5)
     }
 
-    implementation(project(":proxyai-telemetry"))
     implementation(project(":proxyai-treesitter"))
 
     implementation(platform(libs.slf4j.bom))
@@ -159,8 +171,9 @@ intellijPlatform {
 
     pluginVerification {
         ides {
-            recommended()
+            current()
         }
+        failureLevel = listOf(FailureLevel.COMPATIBILITY_PROBLEMS)
     }
 
     signing {
@@ -205,7 +218,7 @@ tasks {
     prepareSandbox {
         dependsOn("updateSubmodules")
         from(layout.projectDirectory.dir("src/main/cpp/llama.cpp")) {
-            into("ProxyAI/llama.cpp")
+            into("AMRAI/llama.cpp")
         }
     }
 
@@ -248,4 +261,31 @@ protobuf {
                 }
             }
     }
+
 }
+
+tasks.matching { it.name.contains("SearchableOptions") }.configureEach {
+    enabled = false
+}
+
+//tasks.configureEach {
+//    if (this is JavaForkOptions) {
+//        jvmArgumentProviders.removeIf { provider ->
+//            provider.asArguments().any { it.contains("kotlinx-coroutines-core") }
+//        }
+//    }
+//}
+
+tasks.matching { it.name == "runIde" || it.name == "buildSearchableOptions" }.configureEach {
+    doFirst {
+        if (this is JavaForkOptions) {
+            jvmArgs = jvmArgs?.filterNot { it.contains("coroutines-javaagent") }
+            jvmArgumentProviders.removeIf { provider ->
+                provider.asArguments().any { it.contains("coroutines-javaagent") }
+            }
+        }
+    }
+}
+
+
+

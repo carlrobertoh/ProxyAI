@@ -1,3 +1,2 @@
-rootProject.name = "ProxyAI"
+rootProject.name = "AMRAI"
 include(":proxyai-treesitter")
-include(":proxyai-telemetry")

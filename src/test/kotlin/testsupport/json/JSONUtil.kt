@@ -1,6 +1,6 @@
 package testsupport.json
 
-import ee.carlrobert.codegpt.util.JsonMapper
+import com.amrai.util.JsonMapper
 
 object JSONUtil {
 

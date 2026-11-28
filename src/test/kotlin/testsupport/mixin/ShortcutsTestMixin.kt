@@ -2,19 +2,19 @@ package testsupport.mixin
 
 import com.intellij.openapi.components.service
 import com.intellij.testFramework.PlatformTestUtil
-import ee.carlrobert.codegpt.completions.HuggingFaceModel
-import ee.carlrobert.codegpt.credentials.CredentialsStore.CredentialKey.*
-import ee.carlrobert.codegpt.credentials.CredentialsStore.setCredential
-import ee.carlrobert.codegpt.settings.models.ModelCatalog
-import ee.carlrobert.codegpt.settings.models.ModelSettings
-import ee.carlrobert.codegpt.settings.service.FeatureType
-import ee.carlrobert.codegpt.settings.service.ServiceType
-import ee.carlrobert.codegpt.settings.service.codegpt.CodeGPTServiceSettings
-import ee.carlrobert.codegpt.settings.service.inception.InceptionSettings
-import ee.carlrobert.codegpt.settings.service.llama.LlamaSettings
-import ee.carlrobert.codegpt.settings.service.ollama.OllamaSettings
-import ee.carlrobert.codegpt.settings.service.openai.OpenAISettings
-import ee.carlrobert.codegpt.settings.service.mistral.MistralSettings
+import com.amrai.completions.HuggingFaceModel
+import com.amrai.credentials.CredentialsStore.CredentialKey.*
+import com.amrai.credentials.CredentialsStore.setCredential
+import com.amrai.settings.models.ModelCatalog
+import com.amrai.settings.models.ModelSettings
+import com.amrai.settings.service.FeatureType
+import com.amrai.settings.service.ServiceType
+import com.amrai.settings.service.codegpt.CodeGPTServiceSettings
+import com.amrai.settings.service.inception.InceptionSettings
+import com.amrai.settings.service.llama.LlamaSettings
+import com.amrai.settings.service.ollama.OllamaSettings
+import com.amrai.settings.service.openai.OpenAISettings
+import com.amrai.settings.service.mistral.MistralSettings
 import java.util.function.BooleanSupplier
 
 interface ShortcutsTestMixin {
