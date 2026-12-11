@@ -67,8 +67,8 @@ internal fun parseOpenAITextCompletion(payload: String): String {
 internal fun parseOpenAIChatCompletion(payload: String): String {
     val root = JsonMapper.mapper.readTree(payload)
     val choice = root.path("choices").firstOrNull() ?: return ""
-    return choice.path("message").path("content").asText()
-        .ifBlank { choice.path("delta").path("content").asText() }
+    return choice.path("message").path("content").asText("")
+        .ifBlank { choice.path("delta").path("content").asText("") }
 }
 
 internal fun parseOllamaCompletion(payload: String): String {
