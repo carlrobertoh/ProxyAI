@@ -7,7 +7,6 @@ import com.intellij.openapi.application.runInEdt
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vcs.VcsDataKeys
-import com.intellij.openapi.vcs.history.VcsRevisionNumber
 import ee.carlrobert.codegpt.CodeGPTBundle
 import ee.carlrobert.codegpt.Icons
 import ee.carlrobert.codegpt.toolwindow.chat.ChatToolWindowContentManager
@@ -31,46 +30,40 @@ class ExplainGitCommitAction : AnAction(
         return ActionUpdateThread.BGT
     }
 
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabled = e.project != null &&
+            !e.getData(VcsDataKeys.VCS_REVISION_NUMBERS).isNullOrEmpty()
+    }
+
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
+        val hashes = e.getData(VcsDataKeys.VCS_REVISION_NUMBERS).orEmpty().map { it.asString() }
+        if (hashes.isEmpty()) return
 
         scope.launch {
-            val gitCommits =
-                getCommitsForRevisions(project, e.getData(VcsDataKeys.VCS_REVISION_NUMBERS))
-                    .map { GitCommitTagDetails(it.id.asString(), it.fullMessage) }
+            val gitCommits = getCommitsForRevisions(project, hashes)
+                .map { GitCommitTagDetails(it.id.asString(), it.fullMessage) }
 
-            project.service<ChatToolWindowContentManager>().apply {
-                runInEdt {
-                    displayChatTab()
-                    tryFindActiveChatTabPanel()
-                        .ifPresent {
-                            it.addCommitReferences(gitCommits)
-                        }
-                }
+            runInEdt {
+                if (project.isDisposed) return@runInEdt
+
+                val manager = project.service<ChatToolWindowContentManager>()
+                manager.displayChatTab()
+                manager.tryFindActiveChatTabPanel()
+                    .orElseGet(manager::createNewTabPanel)
+                    .addCommitReferences(gitCommits)
             }
         }
     }
 
-    private fun getCommitsForRevisions(
-        project: Project,
-        revisionNumbers: Array<VcsRevisionNumber>?
-    ): List<GitCommit> {
-        if (revisionNumbers == null) {
-            throw IllegalArgumentException("No commit revisions found")
-        }
-
+    private fun getCommitsForRevisions(project: Project, hashes: List<String>): List<GitCommit> {
         val gitCommits = GitUtil.getProjectRepository(project)?.let { repository ->
-            GitUtil.getCommitsForHashes(
-                project,
-                repository,
-                revisionNumbers.map { it.asString() })
+            GitUtil.getCommitsForHashes(project, repository, hashes)
         } ?: throw IllegalStateException("Unable to find git repository")
 
         if (gitCommits.isEmpty()) {
             throw IllegalStateException(
-                "Unable to find commits for given revisions: ${
-                    revisionNumbers.joinToString(",") { it.asString() }
-                }"
+                "Unable to find commits for given revisions: ${hashes.joinToString(", ")}"
             )
         }
 
